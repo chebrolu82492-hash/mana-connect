@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -6,65 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mana Connect Login</title>
 <style>
-body{margin:0;background:#eaf5f2;font-family:Arial,sans-serif}
-.container{max-width:400px;margin:70px auto;padding:25px;background:white;border-radius:20px;box-shadow:0 5px 20px #0002}
+body{margin:0;background:#eaf5f2;font-family:Arial}
+.container{max-width:400px;margin:50px auto;padding:25px;background:white;border-radius:20px;box-shadow:0 5px 20px #0002}
 h1{text-align:center;color:#087e68}
-p{text-align:center;color:#555}
-input{width:100%;padding:14px;margin:10px 0;border:1px solid #ccc;border-radius:9px;box-sizing:border-box;font-size:16px}
+input{width:100%;padding:14px;margin:10px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:9px;font-size:16px}
 button{width:100%;padding:14px;background:#087e68;color:white;border:0;border-radius:9px;font-size:17px;margin-top:10px}
+p{text-align:center;color:#555;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>💬 MANA CONNECT</h1>
 <p>మీ స్నేహితులతో కనెక్ట్ అవ్వండి</p>
-<h2>Login / Sign Up</h2>
-<input id="name" type="text" placeholder="మీ పూర్తి పేరు">
-<input id="phone" type="tel" placeholder="మొబైల్ నంబర్ (+91 తో)">
+<input id="name" placeholder="మీ పూర్తి పేరు">
+<input id="phone" type="tel" placeholder="Test Number (+16505550101)">
 <div id="recaptcha-container"></div>
 <button id="send">OTP పంపండి</button>
-<input id="otp" type="text" placeholder="OTP నమోదు చేయండి">
+<input id="otp" placeholder="OTP నమోదు చేయండి">
 <button id="verify">OTP Verify చేయండి</button>
 <p id="message">మనుషులను కలిపే మన కొత్త ప్రపంచం ❤️</p>
 </div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyAmy-Wf6kOaZ4fNSdehgBdKr-2qv_xJkck",
-authDomain: "mana-connect-be310.firebaseapp.com",
-projectId: "mana-connect-be310",
-storageBucket: "mana-connect-be310.firebasestorage.app",
-messagingSenderId: "782242632943",
-appId: "1:782242632943:web:035f271ee65f9c62e1371a"
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+getAuth,
+RecaptchaVerifier,
+signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAmy-Wf6kOaZ4fNSdehgBdKr-2qv_xJkck",
+authDomain:"mana-connect-be310.firebaseapp.com",
+projectId:"mana-connect-be310",
+storageBucket:"mana-connect-be310.firebasestorage.app",
+messagingSenderId:"782242632943",
+appId:"1:782242632943:web:035f271ee65f9c62e1371a"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-let confirmationResult;
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
 
-window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {});
-document.getElementById("send").onclick = async () => {
-try {
-const phone = document.getElementById("phone").value.trim();
-confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-document.getElementById("message").textContent = "OTP పంపించాం. నమోదు చేయండి.";
-} catch(e) {
-document.getElementById("message").textContent = "Error: " + e.message;
+auth.settings.appVerificationDisabledForTesting=true;
+
+let confirmationResult;
+let verifier;
+
+const msg=document.getElementById("message");
+
+async function start(){
+verifier=new RecaptchaVerifier(auth,"recaptcha-container",{
+size:"normal"
+});
+await verifier.render();
+msg.textContent="Test Login సిద్ధంగా ఉంది.";
+}
+
+start().catch(e=>msg.textContent=e.message);
+
+document.getElementById("send").onclick=async()=>{
+try{
+const phone=document.getElementById("phone").value.trim();
+if(!phone){msg.textContent="Test Number నమోదు చేయండి.";return;}
+confirmationResult=await signInWithPhoneNumber(auth,phone,verifier);
+msg.textContent="Test OTP సిద్ధంగా ఉంది. 123456 నమోదు చేయండి.";
+}catch(e){
+msg.textContent="Error: "+e.message;
 }
 };
 
-document.getElementById("verify").onclick = async () => {
-try {
-const code = document.getElementById("otp").value.trim();
+document.getElementById("verify").onclick=async()=>{
+try{
+if(!confirmationResult){msg.textContent="ముందుగా OTP పంపండి.";return;}
+const code=document.getElementById("otp").value.trim();
 await confirmationResult.confirm(code);
-document.getElementById("message").textContent = "Login విజయవంతం! స్వాగతం Mana Connect.";
-} catch(e) {
-document.getElementById("message").textContent = "OTP తప్పు లేదా గడువు ముగిసింది.";
+msg.textContent="Login విజయవంతం! Mana Connect‌కు స్వాగతం.";
+}catch(e){
+msg.textContent="OTP తప్పు: "+e.message;
 }
 };
 </script>
 </body>
 </html>
-
