@@ -29,10 +29,12 @@ p{text-align:center;color:#555;overflow-wrap:anywhere}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-getAuth,
-RecaptchaVerifier,
-signInWithPhoneNumber
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  setPersistence,
+  browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyAmy-Wf6kOaZ4fNSdehgBdKr-2qv_xJkck",
@@ -67,7 +69,7 @@ document.getElementById("send").onclick=async()=>{
 try{
 const phone=document.getElementById("phone").value.trim();
 if(!phone){msg.textContent="Test Number నమోదు చేయండి.";return;}
-confirmationResult=await signInWithPhoneNumber(auth,phone,verifier);
+await setPersistence(auth,browserLocalPersistence);confirmationResult=await signInWithPhoneNumber(auth,phone,verifier);
 msg.textContent="Test OTP సిద్ధంగా ఉంది. 123456 నమోదు చేయండి.";
 }catch(e){
 msg.textContent="Error: "+e.message;
