@@ -83,7 +83,8 @@ measurementId:"G-3CMC5V1YLL"
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-
+console.log("Mana Connect JavaScript Loaded");
+status.textContent="Mana Connect సిద్ధంగా ఉంది!";
 let currentUser=null;
 let activeChat=null;
 let stopMessages=null;
