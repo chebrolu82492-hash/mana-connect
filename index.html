@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -7,32 +6,80 @@
 <title>Mana Connect</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#087e68;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:8px 0 0}
-main{max-width:450px;margin:25px auto;padding:18px}
-.card{background:white;padding:22px;border-radius:16px;box-shadow:0 3px 15px #0001}
-input{width:100%;padding:14px;margin:10px 0;border:1px solid #ccc;border-radius:9px;font-size:16px}
-button{width:100%;padding:14px;background:#087e68;color:white;border:0;border-radius:9px;font-size:17px;margin-top:12px}
-h2{text-align:center}
-.note{text-align:center;color:#64748b;font-size:13px;margin-top:20px}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
+header{background:#075e54;color:white;padding:22px 16px}
+header h2{margin:0;font-size:25px}
+header p{margin:6px 0 0}
+.search{padding:14px;background:white}
+.search input{width:100%;padding:13px;border:0;border-radius:25px;background:#f0f2f5;font-size:15px}
+.tabs{display:flex;justify-content:space-around;background:white;padding:14px;color:#075e54;font-weight:bold}
+.section{padding:15px;color:#666;font-weight:bold}
+.chat{display:flex;align-items:center;padding:14px;background:white;border-bottom:1px solid #eee;gap:13px}
+.avatar{width:50px;height:50px;border-radius:50%;background:#d7eee9;display:flex;align-items:center;justify-content:center;font-size:25px}
+.details{flex:1}
+.details h3{margin:0 0 6px;font-size:16px}
+.details p{margin:0;color:#777;font-size:13px}
+.notice{margin:18px;padding:15px;background:#e1f5ed;border-radius:12px;color:#075e54;text-align:center;font-size:13px}
 </style>
 </head>
 <body>
 <header>
-<h1>💬 Mana Connect</h1>
-<p>మనుషులను కలిపే మన కొత్త ప్రపంచం</p>
+<h2>Mana Connect</h2>
+<p>మన అందరి అనుబంధం ❤️</p>
 </header>
-<main>
-<div class="card">
-<h2>స్వాగతం!</h2>
-<p style="text-align:center">Mana Connect లోకి ఆహ్వానం</p>
-<input type="text" placeholder="మీ పేరు">
-<input type="tel" placeholder="మొబైల్ నంబర్">
-<button onclick="alert('త్వరలో రిజిస్ట్రేషన్ సదుపాయం వస్తుంది!')">ప్రారంభించండి</button>
-<p class="note">మీ స్నేహితులతో కనెక్ట్ అవ్వండి ❤️</p>
+
+<div class="search">
+<input type="text" placeholder="Search contacts..." oninput="searchChats(this.value)">
 </div>
-</main>
+
+<div class="tabs">
+<span onclick="showTab('Chats')">Chats</span>
+<span onclick="showTab('Groups')">Groups</span>
+<span onclick="showTab('Calls')">Calls</span>
+</div>
+
+<div class="section" id="heading">Recent Chats</div>
+
+<div id="chatList">
+<div class="chat">
+<div class="avatar">👤</div>
+<div class="details">
+<h3>Welcome to Mana Connect</h3>
+<p>మీ కొత్త కనెక్ట్ యాప్‌కు స్వాగతం!</p>
+</div>
+</div>
+
+<div class="chat">
+<div class="avatar">👥</div>
+<div class="details">
+<h3>Friends</h3>
+<p>త్వరలో మీ స్నేహితులతో కనెక్ట్ అవ్వండి</p>
+</div>
+</div>
+
+<div class="chat">
+<div class="avatar">❤️</div>
+<div class="details">
+<h3>Family</h3>
+<p>మీ కుటుంబంతో అనుబంధం పెంచుకోండి</p>
+</div>
+</div>
+</div>
+
+<div class="notice">
+Mana Connect ప్రారంభ దశలో ఉంది.<br>
+త్వరలో నిజమైన Chat, Calls, Groups సదుపాయాలు ఏర్పాటు చేద్దాం.
+</div>
+
+<script>
+function showTab(tab){
+document.getElementById("heading").textContent=tab;
+}
+function searchChats(value){
+document.querySelectorAll(".chat").forEach(chat=>{
+chat.style.display=chat.innerText.toLowerCase().includes(value.toLowerCase())?"flex":"none";
+});
+}
+</script>
 </body>
 </html>
