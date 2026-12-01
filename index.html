@@ -1,202 +1,28 @@
-
-<!DOCTYPE html>
-<html lang="te">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mana Connect</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f0f2f5;color:#222}
-header{background:#075e54;color:white;padding:18px}
-header h2{margin:0}
-header p{margin:5px 0 0}
-main{padding:15px;max-width:600px;margin:auto}
-.card{background:white;padding:16px;border-radius:12px;margin-bottom:14px}
-input{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;margin:7px 0;font-size:16px}
-button{background:#075e54;color:white;border:0;padding:12px 18px;border-radius:8px;font-size:15px;margin:5px 0}
-button:disabled{opacity:.5}
-#chatArea{display:none}
-#messages{height:45vh;overflow:auto;background:#e8f5e9;padding:10px;border-radius:10px;margin:10px 0}
-.msg{background:white;padding:10px;border-radius:10px;margin:7px 0;max-width:85%;overflow-wrap:anywhere}
-.mine{background:#d1f5d3;margin-left:auto}
-.small{font-size:12px;color:#777}
-#status{font-size:14px;color:#075e54}
-</style>
-</head>
-<body>
-<header>
-<h2>Mana Connect ❤️</h2>
-<p>మన అందరి అనుబంధం</p>
-</header>
-
-<main>
-<div class="card" id="profile">
-<h3>మీ ప్రొఫైల్</h3>
-<p id="myPhone"></p>
-<input id="myName" placeholder="మీ పేరు నమోదు చేయండి">
-<button id="saveProfile">Save Profile</button>
-<p class="small">మీరు Login అయిన మొబైల్ నంబర్‌తో ప్రొఫైల్ సేవ్ చేయండి.</p>
-</div>
-
-<div class="card">
-<h3>స్నేహితుడిని వెతకండి</h3>
-<input id="searchPhone" placeholder="Country code తో మొబైల్ నంబర్">
-<button id="findUser">Search User</button>
-<div id="searchResult"></div>
-</div>
-
-<div class="card" id="chatArea">
-<h3 id="chatTitle">Private Chat</h3>
-<div id="messages"></div>
-<input id="messageText" placeholder="Message టైప్ చేయండి">
-<button id="sendMessage">Send</button>
-</div>
-
-<p id="status">Connecting to Mana Connect...</p>
-</main>
-
-<script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {getAuth,onAuthStateChanged}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-getFirestore,doc,setDoc,getDoc,collection,
-query,where,getDocs,addDoc,onSnapshot,
-serverTimestamp,orderBy,limit
-}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-apiKey:"AIzaSyAmy-Wf6KoaZ4fNSdehgBdKr-2qv_xJkck",
-authDomain:"mana-connect-be310.firebaseapp.com",
-projectId:"mana-connect-be310",
-storageBucket:"mana-connect-be310.firebasestorage.app",
-messagingSenderId:"782242632943",
-appId:"1:782242632943:web:035f271ee65f9c62e1371a",
-measurementId:"G-3CMC5V1YLL"
-};
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-console.log("Mana Connect JavaScript Loaded");
-status.textContent="Mana Connect సిద్ధంగా ఉంది!";
-let currentUser=null;
-let activeChat=null;
-let stopMessages=null;
-
-const status=document.getElementById("status");
-
-onAuthStateChanged(auth,async user=>{
-if(!user){
-status.textContent="దయచేసి ముందుగా Login చేయండి.";
-document.getElementById("profile").style.display="none";
-return;
-}
-currentUser=user;
-document.getElementById("myPhone").textContent=
-"మీ నంబర్: "+(user.phoneNumber||"");
-status.textContent="Mana Connect‌కు స్వాగతం!";
-try{
-const snap=await getDoc(doc(db,"users",user.uid));
-if(snap.exists()){
-document.getElementById("myName").value=snap.data().name||"";
-}
-}catch(e){status.textContent="Profile Error: "+e.message;}
-});
-
 document.getElementById("saveProfile").onclick=async()=>{
-if(!currentUser)return;
-const name=document.getElementById("myName").value.trim();
-if(!name){alert("మీ పేరు నమోదు చేయండి");return;}
-try{
-await setDoc(doc(db,"users",currentUser.uid),{
-uid:currentUser.uid,
-name:name,
-phone:currentUser.phoneNumber||"",
-updatedAt:serverTimestamp()
-},{merge:true});
-status.textContent="Profile విజయవంతంగా సేవ్ అయింది!";
-}catch(e){status.textContent="Error: "+e.message;}
+  const name=document.getElementById("myName").value.trim();
+
+  if(!currentUser){
+    status.textContent="ముందుగా Login చేయండి";
+    return;
+  }
+
+  if(!name){
+    status.textContent="మీ పేరు నమోదు చేయండి";
+    return;
+  }
+
+  status.textContent="Profile సేవ్ అవుతోంది...";
+
+  try{
+    await setDoc(doc(db,"users",currentUser.uid),{
+      uid:currentUser.uid,
+      name:name,
+      phone:currentUser.phoneNumber || "",
+      updatedAt:serverTimestamp()
+    },{merge:true});
+
+    status.textContent="Profile విజయవంతంగా సేవ్ అయింది!";
+  }catch(error){
+    status.textContent="Save Error: "+error.message;
+  }
 };
-
-document.getElementById("findUser").onclick=async()=>{
-if(!currentUser)return;
-const phone=document.getElementById("searchPhone").value.trim();
-if(!phone){alert("మొబైల్ నంబర్ నమోదు చేయండి");return;}
-try{
-const q=query(collection(db,"users"),
-where("phone","==",phone),limit(1));
-const result=await getDocs(q);
-const area=document.getElementById("searchResult");
-area.innerHTML="";
-if(result.empty){
-area.textContent="ఈ నంబర్‌తో యూజర్ కనిపించలేదు.";
-return;
-}
-const found=result.docs[0];
-if(found.id===currentUser.uid){
-area.textContent="ఇది మీ సొంత నంబర్.";
-return;
-}
-const btn=document.createElement("button");
-btn.textContent="Chat with "+(found.data().name||"User");
-btn.onclick=()=>openChat(found.id,found.data().name||"User");
-area.appendChild(btn);
-}catch(e){status.textContent="Search Error: "+e.message;}
-};
-
-async function openChat(otherUid,otherName){
-try{
-const ids=[currentUser.uid,otherUid].sort();
-const chatId=ids.join("_");
-activeChat=chatId;
-await setDoc(doc(db,"chats",chatId),{
-participants:ids,
-createdAt:serverTimestamp()
-},{merge:true});
-
-document.getElementById("chatArea").style.display="block";
-document.getElementById("chatTitle").textContent=otherName;
-if(stopMessages)stopMessages();
-
-const q=query(
-collection(db,"chats",chatId,"messages"),
-orderBy("createdAt","asc"),limit(100)
-);
-stopMessages=onSnapshot(q,snapshot=>{
-const box=document.getElementById("messages");
-box.innerHTML="";
-snapshot.forEach(item=>{
-const data=item.data();
-const div=document.createElement("div");
-div.className="msg "+(data.senderId===currentUser.uid?"mine":"");
-div.textContent=data.text;
-box.appendChild(div);
-});
-box.scrollTop=box.scrollHeight;
-},e=>status.textContent="Chat Error: "+e.message);
-}catch(e){status.textContent="Chat Error: "+e.message;}
-}
-
-document.getElementById("sendMessage").onclick=async()=>{
-if(!currentUser||!activeChat)return;
-const input=document.getElementById("messageText");
-const text=input.value.trim();
-if(!text)return;
-try{
-await addDoc(collection(db,"chats",activeChat,"messages"),{
-text:text,
-senderId:currentUser.uid,
-createdAt:serverTimestamp()
-});
-input.value="";
-}catch(e){status.textContent="Send Error: "+e.message;}
-};
-</script>
-</body>
-</html>
